@@ -1,0 +1,1 @@
+    export const toLocalPhone = (phone) => (phone?.startsWith("+233") ? `0${phone.slice(4)}` : phone);

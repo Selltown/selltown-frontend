@@ -95,7 +95,7 @@ export default function LocationAutocomplete({ value, onChange }) {
                 setSelectedLocation(null);
             }}
             placeholder="e.g. Makola"
-            className="w-full h-11 px-3 rounded-lg border border-gray-300 text-gray-900 placeholder-gray-400 outline-none transition focus:ring-2 focus:ring-[#1D9E75]/20 focus:border-[#1D9E75]"
+            className="w-full h-11 px-3 text-sm rounded-lg border border-gray-300 text-gray-900 placeholder-gray-400 outline-none transition focus:ring-2 focus:ring-[#1D9E75]/20 focus:border-[#1D9E75]"
         />
 
         {isLoading && (
@@ -127,7 +127,7 @@ export default function LocationAutocomplete({ value, onChange }) {
         )}
 
         {suggestions.length > 0 && !isLoading && (
-            <div className="absolute z-10 left-0 right-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
+            <div className="mt-1 max-h-56 overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-sm">
             {suggestions.map((location) => (
                 <button
                 key={location.place_id}

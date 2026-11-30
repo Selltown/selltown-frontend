@@ -11,12 +11,15 @@ const OTP_LENGTH = 6
 const OTP_EXPIRY_SECONDS = 2 * 60 // 2 minutes
 
 export default function OtpVerificationPage() {
+  const { setUser } = useAuth();
   const { verifyOTP } = useAuth();
   const navigate = useNavigate()
   const location = useLocation()
 
   // Pull state passed from the previous screen
   const { phone_number = "", purpose = "", ussdCode = "" } = location.state || {}
+
+  console.log("Purpose", purpose)
 
   const [digits, setDigits] = useState(Array(OTP_LENGTH).fill(""))
   const [isVerifying, setIsVerifying] = useState(false)
@@ -76,11 +79,27 @@ export default function OtpVerificationPage() {
     try {
       // Navigate based on why the user is here
       if (purpose === "reset-password") {
-
         const response = await verifyPasswordReset({phone_number, code: code})
         navigate("/set-new-password", { state: { phone_number, token: response.token }})
 
-      } 
+      }  else if(purpose === "update-user") {
+          console.log("Update user running...")
+          // const res = await verifyOTP({ phone_number, code: code })
+          // console.log("Response after user update", res);
+          // setUser((prev) => ({
+          //   ...prev,
+          //   name: res.name,
+          //   phone_number: res.phone_number,
+          //   // craft: res.craft,
+          //   // craft_description: res.craft_description,
+          //   location: res.location,   
+          //   is_phone_verified: true,         
+          // }))
+          // toast.success("Phone number verified!");
+          // sessionStorage.removeItem(STORAGE_KEY);
+          // navigate=("/profile", {replace: true});
+      }
+
       else {
 
         await verifyOTP({ phone_number, code: code})

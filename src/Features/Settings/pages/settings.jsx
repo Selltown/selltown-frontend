@@ -1,10 +1,12 @@
 import { useNavigate, Link } from "react-router"
 import MobileMenu from "../../../components/mobileMenu"
-import { ArrowLeft, User, Palette, Hammer, ChevronRight, LogOut } from "lucide-react";
+import { ArrowLeft, User, Palette, Hammer, ChevronRight, LogOut, User2 } from "lucide-react";
 import LogoutModal from "../components/logoutModal";
 import { useState } from "react";
+import { useAuth } from "../../Auth/context/AuthContext";
 
 export default function SettingsPage(){
+    const { user } = useAuth();
     const navigate =  useNavigate();
     const [openModal, setOpenModal] = useState(false);
 
@@ -29,12 +31,12 @@ export default function SettingsPage(){
                 <div className="text-center px-4 py-8">
                     <div className="flex justify-center mb-4">
                         <div className="bg-primary-light rounded py-6 flex justify-center items-center rounded-full w-24 h-24">
-                            <p className="font-bold text-primary text-2xl">AB</p>
+                        <User2 className="text-primary" size={25}/>
                         </div>                        
                     </div>
-                    <h4  className="font-bold">Ama Boateng</h4>
+                    <h4  className="font-bold">{user.name}</h4>
                     <Link className="text-primary">
-                        Artisan
+                        {user.role}
                     </Link>
                 </div>
             </div>
