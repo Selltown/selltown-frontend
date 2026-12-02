@@ -11,7 +11,6 @@ import { useAuth } from "../../Auth/context/AuthContext"
 import EditModal from "../components/editModal"
 import StorefrontDetailsSkeleton from "../components/skeletons/storefrontDetailsSkeleton"
 import StorefrontItemsSkeleton from "../components/skeletons/storefrontItemsSkeleton"
-import toast from "react-hot-toast"
 
 
 export default function StorefrontPage(){
@@ -193,6 +192,7 @@ export default function StorefrontPage(){
                                 {items.map((card) => (
                                     <StorefrontItemCard 
                                     key={card.item_id}
+                                    itemId={card.item_id}
                                     slug={slugify(card.item_name)}
                                     name={card.item_name}
                                     description={card.description}
@@ -222,7 +222,6 @@ export default function StorefrontPage(){
                 mode="create" 
                 onClose={() => {
                     setShowCreateModal(false);
-                    toast.success('Item created successfully');
                 }} 
                 storefrontId={storefrontData?.storefront.id}
                 // onSuccess={loadItems}

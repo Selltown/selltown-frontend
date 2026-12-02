@@ -31,7 +31,7 @@ function App() {
           <Route element={<ProtectedRoute/>}>
             <Route path="home" element={<HomePage />} />
             <Route path=":slug" element={<StorefrontPage />} />
-            <Route path="storefront/:slug/items/:itemSlug" element={<ItemDetailsPage />} />
+            <Route path=":slug/items/:itemSlug/:itemId" element={<ItemDetailsPage />} />
             <Route path="settings" element={<SettingsPage />} />
             <Route path="profile" element={<ProfilePage />} />
           </Route>

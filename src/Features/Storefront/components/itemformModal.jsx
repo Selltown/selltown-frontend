@@ -2,8 +2,8 @@ import { X, Camera, Plus, ChevronDown, Lock, Trash2 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { itemSchema } from "../schema/itemFormModalSchema";
-import { createItem } from "../services/storefrontService";
-import { useState } from "react";
+import { createItem, updateItem } from "../services/storefrontService";
+import toast from "react-hot-toast";
 
 const STATUS = ["Available", "Made to order", "Sold Out"];
 const STATUS_IDS = {
@@ -11,39 +11,51 @@ const STATUS_IDS = {
   "Made to order": 2,
   "Sold Out": 3
 }
+const STATUS_NAMES = Object.fromEntries(
+  Object.entries(STATUS_IDS).map(([name, id]) => [id, name])
+);
 
-export default function ItemFormModal({ mode = "create", onClose, storefrontId, onSuccess }) {
+export default function ItemFormModal({ mode = "create", onClose, storefrontId, onSuccess, item }) {
     const isEdit = mode === "edit";
 
-    const { register, handleSubmit, setValue, watch, formState: { errors } } = useForm({
+    const { register, handleSubmit, setValue, watch, formState: { errors, isSubmitting } } = useForm({
       resolver: zodResolver(itemSchema),
-      defaultValues: isEdit ? {
-        name: "Kente wrap dress",
-        price: 320,
-        description: "Hand-dyed cotton wrap dress in a sunset kente pattern. Adjustable waist tie, midi length, lined bodice.",
-        status: "Available",
+      defaultValues: isEdit && item ? {
+        name: item.item_name,
+        price: item.price,
+        description: item.description ?? "",
+        status: STATUS_NAMES[item.status_id] ?? "",
       } : { name: "", price: "", image: null, description: "", status: "" }
     });
 
     const status = watch("status");
 
     const onSubmit = async (formData) => {
-      if(isEdit) return;
+      const payload = {
+        name: formData.name,
+        price: formData.price,
+        description: formData.description,
+        status: STATUS_IDS[formData.status],
+      };
+      
 
       try {
-        const response = await createItem({
-          name: formData.name,
-          image: null,
-          price: formData.price,
-          description: formData.description,
-          status: STATUS_IDS[formData.status],
-          storefront: storefrontId,
-        })
-        console.log(response)
-        onSuccess?.();
-        onClose()
+        if(isEdit) {
+          await updateItem(item.item_id, payload);
+          onSuccess?.()
+        } else {
+          await createItem({
+            ...payload,
+            image: null,
+            storefront: storefrontId,
+          });
+          toast.success("Item created Successfully!");
+          onSuccess?.()        
+        }
+        onClose();
       } catch (error) {
-        console.log(error.response?.data)
+        console.log("Edit failed:", error);
+        console.log(error.message, error.response?.status);
       }
     }
 
@@ -58,23 +70,15 @@ export default function ItemFormModal({ mode = "create", onClose, storefrontId, 
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-neutral-200 px-4 py-3">
-          <div className="flex items-center gap-2.5">
+            <p className="text-md font-medium">{isEdit ? "Edit item" : "Create item"}</p>
             <button onClick={onClose} aria-label="Close">
               <X size={18} className="text-neutral-600" />
-            </button>
-            <span className="text-md font-medium">{isEdit ? "Edit item" : "Create item"}</span>
-          </div>
-          <button 
-            onClick={handleSubmit(onSubmit)}
-            className="text-sm font-medium text-primary"
-          >
-            Save
-          </button>
-        </div>
+            </button>          
+        </div>        
 
-        <div className="max-h-[75vh] overflow-y-auto">
+        <form onSubmit={handleSubmit(onSubmit, (errors) => console.log("Validation errors:", errors))} className="max-h-[75vh] overflow-y-auto px-4 py-4 space-y-4">
           {/* Media */}
-          <div className="px-4 pt-4">
+          <div className="">
             <p className="mb-2 text-sm text-neutral-500">Media</p>
             <div className="flex gap-2">
               {isEdit ? (
@@ -101,7 +105,7 @@ export default function ItemFormModal({ mode = "create", onClose, storefrontId, 
           </div>
 
           {/* Item name */}
-          <div className="px-4 pt-4">
+          <div className="">
             <label className="mb-1.5 block text-xs text-neutral-500">Item name</label>
             <input
               type="text"
@@ -113,7 +117,7 @@ export default function ItemFormModal({ mode = "create", onClose, storefrontId, 
           </div>
 
           {/* Price */}
-          <div className="px-4 pt-3">
+          <div className="">
             <label className="mb-1.5 block text-xs text-neutral-500">Price (GH₵)</label>
             <input
               type="number"
@@ -125,7 +129,7 @@ export default function ItemFormModal({ mode = "create", onClose, storefrontId, 
           </div>
 
           {/* Description */}
-          <div className="px-4 pt-3">
+          <div className="">
             <label className="mb-1.5 block text-xs text-neutral-500">Full description</label>
             <textarea
               rows={3}
@@ -137,7 +141,7 @@ export default function ItemFormModal({ mode = "create", onClose, storefrontId, 
           </div>
 
           {/* Status */}
-          <div className="px-4 pb-4 pt-3">
+          <div className="">
             <p className="mb-2 text-xs text-neutral-500">Status</p>
             <div className="flex gap-2">
                 {STATUS.map((stat) => (
@@ -150,8 +154,17 @@ export default function ItemFormModal({ mode = "create", onClose, storefrontId, 
                     </button>                    
                 ))}
             </div>
-            {errors.status && <p className="mt-1 text-xs text-red-500">{errors.status.message}</p>}            
+            {errors.status && <p className="mt-1 text-xs text-red-500">{errors.status.message}</p>}                       
           </div>
+
+          <button
+          type="submit"
+          disabled={isSubmitting}
+          className="bg-primary text-white w-full py-2 rounded-lg"
+          >
+            {isSubmitting ? "Saving..." : "Save"}
+          </button> 
+          
 
           {/* Delete — edit mode only */}
           {isEdit && (
@@ -162,7 +175,7 @@ export default function ItemFormModal({ mode = "create", onClose, storefrontId, 
               </button>
             </div>
           )}
-        </div>
+        </form>
       </div>
     </div>
   );

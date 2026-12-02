@@ -21,3 +21,14 @@ export const createItem = async (item) => {
     const data = await api.post("/items/create/", item);
     return data;
 }
+
+export const updateItem = async (itemId, payload) => {   
+    const data = await api.patch(`/items/${itemId}/update/`, payload);
+    return data;
+}
+
+export const getItem = async (itemId) => {
+    const data = await api.get(`/items/${itemId}/detail/`);
+    return data;
+}
+
