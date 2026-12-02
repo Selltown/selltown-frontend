@@ -2,7 +2,7 @@ import { Link } from "react-router"
 import { ShoppingBag } from "lucide-react"; 
 
 
-export default function StorefrontItemCard({id, name, slug, storefrontSlug, image, status, description, price}) {
+export default function StorefrontItemCard({itemId, name, slug, storefrontSlug, image, status, description, price}) {
 
     const statusStyles = {
     Available: "text-green-700",
@@ -12,9 +12,9 @@ export default function StorefrontItemCard({id, name, slug, storefrontSlug, imag
 
     return(
         <Link 
-        to={`/storefront/${storefrontSlug}/items/${slug}`}
+        to={`/${storefrontSlug}/items/${slug}/${itemId}`}
         className="border border-gray-300 rounded-xl"
-        key={id}
+        key={itemId}
         >
             <div className="relative flex justify-center items-center h-25  bg-gray-200 text-gray-400 rounded-t-xl">
                 <div className={`absolute top-2 left-2 text-[11px] bg-white tracking-tight rounded-sm px-2 ${statusStyles[status]}`}>

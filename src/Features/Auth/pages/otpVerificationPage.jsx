@@ -19,8 +19,6 @@ export default function OtpVerificationPage() {
   // Pull state passed from the previous screen
   const { phone_number = "", purpose = "", ussdCode = "" } = location.state || {}
 
-  console.log("Purpose", purpose)
-
   const [digits, setDigits] = useState(Array(OTP_LENGTH).fill(""))
   const [isVerifying, setIsVerifying] = useState(false)
   const [isResending, setIsResending] = useState(false)
