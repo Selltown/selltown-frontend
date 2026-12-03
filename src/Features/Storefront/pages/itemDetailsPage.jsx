@@ -100,7 +100,7 @@ export default function ItemDetailsPage() {
                             <Store className="text-primary" size={20} />
                         </div>
                         <div>
-                            <p className="text-md text-neutral-500 font-semibold">{user.storefront_name}</p>
+                            <p className="text-md text-neutral-500 font-semibold">{item?.storefront_name}</p>
                             <p className="text-sm"></p>
                         </div>
                     </div>
