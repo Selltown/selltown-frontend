@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { profileEditModalSchema } from "../schema/profileEditModalSchema";
 import LocationAutocomplete from "../../../components/LocationAutocomplete";
 import { formatPhone } from "../../Auth/utils/utils";
-import { updateUser } from "../services/profileService";
+import { updateUser, sendOtp } from "../services/profileService";
 import { useEffect, useState } from "react";
 import { fetchCrafts } from "../../Home/services/homeService";
 import { useAuth } from "../../Auth/context/AuthContext";
@@ -48,32 +48,47 @@ export default function ProfileEditModal({ onClose }) {
         }
 
         try {
+          console.log("Data before api: ", finalData)
             const res = await updateUser(finalData);
+            console.log(res)
             const phoneChanged = res.phone_number !== user.phone_number;
 
-            if(phoneChanged) {
-                navigate("/verify-otp", {
-                    state: {
-                        phone_number: res.phone_number,
-                        purpose: "update-user",
-                        ussdCode: res.ussd_code
-                    }
-                })
-            } else {
-                setUser((prev) => ({
-                    ...prev,
-                    name: res.name,
-                    craft: res.craft,
-                    craft_description: res.craft_description,                    
-                    location: res.location
-                    
-                }))
-                toast.success("Updated Successfully!")                
+            if(!phoneChanged) {
+              setUser((prev) => ({
+                ...prev,
+                name: res.name,
+                craft: res.craft,
+                craft_description: res.craft_description,
+                location: res.location,
+              }))
+              toast.success("Updated Successfully!")
+              onClose()
+              return
             }
-            onClose();
 
+            setUser((prev) => ({
+              ...prev,
+              phone_number: res.phone_number,
+              craft: res.craft,
+              craft_description: res.craft_description,
+              location: res.location,
+              is_phone_verified: res.is_phone_verified,
+            }))
+
+            const response = await sendOtp({phone_number: res.phone_number})
+            toast.success(response.detail || "OTP has been sent to your phone")
+            onClose()
+            navigate("/verify-otp", {
+              state: {
+                phone_number: res.phone_number,
+                purpose: "update-user",
+                ussdCode: response.ussd_code
+              }
+            })
+            
         } catch (error) {
-            console.log(error)
+          console.log("Edit failed:", error);
+          console.log(error.message, error.response?.status);            
         }
     }
     

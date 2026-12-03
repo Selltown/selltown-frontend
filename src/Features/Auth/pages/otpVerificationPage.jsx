@@ -6,6 +6,7 @@ import { formatTime, handleKeyDown, handlePaste, handleDigitChange } from "../ut
 import { useAuth } from "../context/AuthContext";
 import toast from 'react-hot-toast'
 import { getFriendlyErrorMessage } from "../../../utils/getFriendlyErrorMessage";
+import { verifyPhone } from "../../Profile/services/profileService";
 
 const OTP_LENGTH = 6
 const OTP_EXPIRY_SECONDS = 2 * 60 // 2 minutes
@@ -81,21 +82,11 @@ export default function OtpVerificationPage() {
         navigate("/set-new-password", { state: { phone_number, token: response.token }})
 
       }  else if(purpose === "update-user") {
-          console.log("Update user running...")
-          // const res = await verifyOTP({ phone_number, code: code })
-          // console.log("Response after user update", res);
-          // setUser((prev) => ({
-          //   ...prev,
-          //   name: res.name,
-          //   phone_number: res.phone_number,
-          //   // craft: res.craft,
-          //   // craft_description: res.craft_description,
-          //   location: res.location,   
-          //   is_phone_verified: true,         
-          // }))
-          // toast.success("Phone number verified!");
-          // sessionStorage.removeItem(STORAGE_KEY);
-          // navigate=("/profile", {replace: true});
+          const res = await verifyPhone({phone_number, code: code})
+          setUser((prev) => ({...prev, is_phone_verified: true}))
+          toast.success(res.detail || "Phone number verified!")
+          sessionStorage.removeItem(STORAGE_KEY);
+          navigate("/profile", {replace: true});
       }
 
       else {
@@ -103,7 +94,6 @@ export default function OtpVerificationPage() {
         await verifyOTP({ phone_number, code: code})
         toast.success("You've been verified successfully!");
         sessionStorage.removeItem(STORAGE_KEY);
-        console.log("User Verified Successfully!")
         navigate("/home");
 
       }
