@@ -7,14 +7,18 @@ import { loginSchema } from "../schemas/authSchemas"
 import { formatPhone } from "../utils/utils"
 import { useAuth } from "../context/AuthContext"
 import { getFriendlyErrorMessage } from "../../../utils/getFriendlyErrorMessage"
+import { sendOtp } from "../../Profile/services/profileService"
+import toast from "react-hot-toast"
 
 export default function LoginPage() {
     const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState(false);
     const { login } = useAuth();
     const navigate = useNavigate();
+    const [needsVerification, setNeedsVerification] = useState(false);
+    const [isSendingOtp, setIsSendingOtp] = useState(false);
 
-    const {register, handleSubmit, formState:{errors, isSubmitting} } = useForm({
+    const {register, handleSubmit, getValues, formState:{errors, isSubmitting} } = useForm({
         resolver: zodResolver(loginSchema)
     })
 
@@ -28,9 +32,32 @@ export default function LoginPage() {
             await login({phone_number: finalData.phone_number, password: finalData.password})
             navigate("/home");
         } catch (error) {
+            const detail = error.response?.data?.detail;
+            setNeedsVerification(!!detail && detail.includes("not been verified"));            
             setError(getFriendlyErrorMessage(error));
         }
     }
+
+    async function handleVerifyClick() {
+        const phone_number = formatPhone(getValues("phone_number"));
+        setIsSendingOtp(true);
+
+        try {
+            const response = await sendOtp({ phone_number: phone_number });
+            toast.success(response.detail || "OTP has been sent to your phone");
+            navigate("/verify-otp", {
+                state: {
+                    phone_number: phone_number,
+                    purpose: "update-user",
+                    ussdCode: response.ussd_code
+                }
+            });
+        } catch (err) {
+            setError(getFriendlyErrorMessage(err));
+        } finally {
+            setIsSendingOtp(false);
+        }
+    }    
 
     return(
         <div className="min-h-screen flex items-center justify-center px-8 py-12">
@@ -48,6 +75,15 @@ export default function LoginPage() {
                 {/* Form */}
                 <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-3">
                     {error && <p className='text-sm text-red-500 mb-2'>{error}</p>}
+                    {needsVerification && (
+                        <button
+                            type="button"
+                            onClick={handleVerifyClick}
+                            className="text-[#1d9e75] font-bold underline disabled:opacity-60 disabled:cursor-not-allowed"
+                        >
+                            {isSendingOtp ? "Sending code..." : "Verify your number"}
+                        </button>
+                    )}                    
                     <div className="flex flex-col space-y-2">
                         <label className="text-gray-600">Phone number</label>
                         <input 

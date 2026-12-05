@@ -1,19 +1,17 @@
-import { Link, useNavigate } from 'react-router'
-import { LucideHammer, SlidersHorizontal, Search, CircleAlert, Sparkles } from "lucide-react";
+import { LucideHammer, SlidersHorizontal, Search, CircleAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 import FilterModal from "../components/filterModal";
 import MobileMenu from "../../../components/mobileMenu";
 import StorefrontCard from '../components/storefrontCard';
 import { fetchStorefronts } from '../services/homeService';
 import Pagination from '../../../components/pagination';
-import { useAuth } from '../../Auth/context/AuthContext';
 import CreateStorefrontModal from '../components/createStorefrontModal';
-import HomepageCardsSkeleton from '../components/Skeletons/homepageCardsSkeleton';
+import HomepageCardsSkeleton from '../components/skeletons/homepageCardsSkeleton';
+import WelcomeCard from '../components/welcomeCard';
+import StorefrontBanner from '../components/storefrontBanner';
 
 
 export default function HomePage() {
-    const { user } = useAuth();
-    const navigate = useNavigate();
     const [openFilter, setOpenFilter] = useState(false);
     const [page, setPage] = useState(1);
     const [search, setSearch] = useState("");
@@ -29,7 +27,6 @@ export default function HomePage() {
         window.scrollTo({top: 0, behavior: "smooth"})
     }
     const totalPages = Math.ceil(count/ PAGE_SIZE);
-    const isArtisan = user?.role === "artisan";
 
     useEffect(() => {
         async function fetchStores() {
@@ -90,48 +87,12 @@ export default function HomePage() {
                     </div>
                 </div>
 
-                {isArtisan && (
-                    <div className="flex justify-between items-center px-4 py-5 bg-primary-light rounded-xl">
-                        <div className="">
-                            <h4 className="text-sm text-primary mb-1">My storefront</h4>
-                            <p className="font-bold">{user.storefront_name ?? "No storefront yet"}</p>
-                        </div>
-                        {user.storefront_id ?
-                            (<button 
-                                onClick={() => navigate(`/${user.current_slug}`)}
-                                className="bg-white text-primary text-sm rounded-lg px-4 py-2"
-                            >
-                                View Storefront
-                            </button>) : 
-                            (<button
-                            onClick={() => setShowCreateModal(true)}
-                                className="bg-white text-primary text-sm rounded-lg px-4 py-2"
-                            >
-                                Create Storefront
-                            </button>)
-                        }
-                    </div>
-                )}
+                {/* Storefront Banner */}
+                <StorefrontBanner setShowCreateModal={setShowCreateModal} />
+                
 
-                {/* Storefront banner */}
-                <div className="relative overflow-hidden rounded-2xl bg-primary px-5 py-6 text-white">
-                {/* Decorative circles */}
-                <div className="absolute -right-6 -top-8 h-32 w-32 rounded-full bg-white/10" />
-                <div className="absolute -bottom-10 right-12 h-24 w-24 rounded-full bg-white/10" />
-
-                <div className="relative">
-                    <p className="flex items-center gap-1.5 text-xs font-medium text-white/80">
-                    <Sparkles size={14} />
-                    Made by hand, made in Ghana
-                    </p>
-                    <h2 className="mt-2 text-xl font-bold leading-snug">
-                    Discover crafts with a story
-                    </h2>
-                    <p className="mt-1 max-w-[16rem] text-sm text-white/80">
-                    From batik to pottery, meet the hands behind every piece.
-                    </p>
-                </div>
-                </div>               
+                {/* Welcome Card */}
+                <WelcomeCard />
 
                 
                 {/* Storefront grid */}
