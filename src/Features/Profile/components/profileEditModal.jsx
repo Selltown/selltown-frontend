@@ -72,11 +72,15 @@ export default function ProfileEditModal({ onClose }) {
               craft: res.craft,
               craft_description: res.craft_description,
               location: res.location,
-              is_phone_verified: res.is_phone_verified,
             }))
 
-            const response = await sendOtp({phone_number: res.phone_number})
-            toast.success(response.detail || "OTP has been sent to your phone")
+            let response = null
+            try {
+              response = await sendOtp({ phone_number: res.phone_number })
+              toast.success(response.detail || "OTP has been sent to your phone")
+            } catch (error) {
+              toast.error(error.response.data?.detail || "Couldn't send the code. Tap resend on the next screen.")
+            }            
             onClose()
             navigate("/verify-otp", {
               state: {

@@ -12,7 +12,7 @@ const OTP_LENGTH = 6
 const OTP_EXPIRY_SECONDS = 2 * 60 // 2 minutes
 
 export default function OtpVerificationPage() {
-  const { setUser } = useAuth();
+  const { setUser, isAuthenticated } = useAuth();
   const { verifyOTP } = useAuth();
   const navigate = useNavigate()
   const location = useLocation()
@@ -70,6 +70,12 @@ export default function OtpVerificationPage() {
   const otpValue = digits.join("")
   const isComplete = otpValue.length === OTP_LENGTH
 
+  useEffect(() => {
+    if(purpose === "update-user") {
+      setUser((prev) => prev ? { ...prev, is_phone_verified: false } : prev)
+    }
+  }, [])
+
 
   async function submitOtp(code) {
     setIsVerifying(true)
@@ -83,10 +89,10 @@ export default function OtpVerificationPage() {
 
       }  else if(purpose === "update-user") {
           const res = await verifyPhone({phone_number, code: code})
-          setUser((prev) => ({...prev, is_phone_verified: true}))
+          setUser((prev) => prev ? {...prev, is_phone_verified: true} : prev)
           toast.success(res.detail || "Phone number verified!")
           sessionStorage.removeItem(STORAGE_KEY);
-          navigate("/profile", {replace: true});
+          navigate(isAuthenticated ? "/profile" : "/login", {replace: true});
       }
 
       else {
