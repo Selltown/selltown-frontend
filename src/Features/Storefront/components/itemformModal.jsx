@@ -4,18 +4,21 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { itemSchema } from "../schema/itemFormModalSchema";
 import { createItem, updateItem } from "../services/storefrontService";
 import toast from "react-hot-toast";
+import { useState } from "react";
+import DeleteModal from "./deleteModal";
 
-const STATUS = ["Available", "Made to order", "Sold Out"];
-const STATUS_IDS = {
-  "Available": 1,
-  "Made to order": 2,
-  "Sold Out": 3
-}
-const STATUS_NAMES = Object.fromEntries(
-  Object.entries(STATUS_IDS).map(([name, id]) => [id, name])
-);
+  const STATUS = ["Available", "Made to order", "Sold Out"];
+  const STATUS_IDS = {
+    "Available": 1,
+    "Made to order": 2,
+    "Sold Out": 3
+  }
+  const STATUS_NAMES = Object.fromEntries(
+    Object.entries(STATUS_IDS).map(([name, id]) => [id, name])
+  );
 
 export default function ItemFormModal({ mode = "create", onClose, storefrontId, onSuccess, item }) {
+  const [openModal, setOpenModal] = useState(false);
     const isEdit = mode === "edit";
 
     const { register, handleSubmit, setValue, watch, formState: { errors, isSubmitting } } = useForm({
@@ -160,7 +163,7 @@ export default function ItemFormModal({ mode = "create", onClose, storefrontId, 
           <button
           type="submit"
           disabled={isSubmitting}
-          className="bg-primary text-white w-full py-2 rounded-lg"
+          className="bg-primary text-white w-full py-2 rounded-lg disabled:bg-neutral-300 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isSubmitting ? "Saving..." : "Save"}
           </button> 
@@ -168,14 +171,19 @@ export default function ItemFormModal({ mode = "create", onClose, storefrontId, 
 
           {/* Delete — edit mode only */}
           {isEdit && (
-            <div className="border-t border-neutral-200 px-4 py-3">
-              <button className="flex w-full items-center justify-center gap-1.5 rounded-md border border-red-200 py-2.5 text-sm font-medium text-red-600">
+            <div className="border-t border-neutral-200 py-3">
+              <button 
+              type="button"
+              onClick={() => setOpenModal(true)}
+              className="flex w-full items-center justify-center gap-1.5 rounded-md border border-red-600 py-2.5 text-sm font-medium text-red-600">
                 <Trash2 size={15} />
-                Delete item
+                Delete Item
               </button>
             </div>
           )}
         </form>
+        
+          {openModal && <DeleteModal item={item} onClose={onClose} setOpenModal={setOpenModal}/>}        
       </div>
     </div>
   );

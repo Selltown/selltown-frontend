@@ -1,16 +1,17 @@
-import { useParams } from "react-router"
-import { CircleAlert, MapPin, Store, Image, LinkIcon, Copy, Check, Pencil } from "lucide-react"
+import { useNavigate, useParams } from "react-router"
+import { CircleAlert, MapPin, Store, Image, LinkIcon, Copy, Check, Pencil, Trash2 } from "lucide-react"
 import { useEffect, useState } from "react"
 import ItemFormModal from "../components/itemformModal"
 import PageHeader from "../../../components/pageHeader"
 import StorefrontItemCard from "../components/storefrontItemCard"
-import { fetchStorefrontItems, fetchStorefrontData } from "../services/storefrontService"
+import { fetchStorefrontItems, fetchStorefrontData, deleteStorefront } from "../services/storefrontService"
 import { slugify } from "../../Home/utils/slugify"
 import Pagination from "../../../components/pagination"
 import { useAuth } from "../../Auth/context/AuthContext"
 import EditModal from "../components/editModal"
 import StorefrontDetailsSkeleton from "../components/skeletons/storefrontDetailsSkeleton"
 import StorefrontItemsSkeleton from "../components/skeletons/storefrontItemsSkeleton"
+import DeleteStorefrontModal from "../components/deleteStorefrontModal"
 
 
 export default function StorefrontPage(){
@@ -24,6 +25,7 @@ export default function StorefrontPage(){
     const [storefrontData, setStorefrontData] = useState();
     const [showCreateModal, setShowCreateModal] = useState(false);
     const [editModal, setEditModal] = useState(false);
+    const [openModal, setOpenModal] = useState(false)
     const [copied, setCopied] = useState(false);
     const PAGE_SIZE = 10;
     const goToPage = (number) => {
@@ -33,27 +35,27 @@ export default function StorefrontPage(){
     const totalPages = Math.ceil(count/ PAGE_SIZE);
     const isOwner = user?.storefront_id === storefrontData?.storefront.id;
 
-        async function loadItems() {
-            setLoading(true);
-            setError("");
+    async function loadItems() {
+        setLoading(true);
+        setError("");
 
-            try {
-                const response = await fetchStorefrontItems(slug, page);
-                setItems(response.results)
-                setCount(response.count)
-            } catch (error) {
-                setError("Failed to load storefront items.")
-                console.log(error)
-            } finally {
-                setLoading(false);
-            }
+        try {
+            const response = await fetchStorefrontItems(slug, page);
+            setItems(response.results)
+            setCount(response.count)
+        } catch (error) {
+            setError("Failed to load storefront items.")
+            console.log(error.response?.data?.detail)
+        } finally {
+            setLoading(false);
         }
+    }
     
     useEffect(() => {
          if(slug) {
             loadItems();
         }
-    }, [page])
+    }, [slug, page])
 
     useEffect(() => {
         async function loadStorefrontData() {
@@ -104,63 +106,62 @@ export default function StorefrontPage(){
     }
     
     return(
-        <div>
+        <div className="">
             {/* nav */}
             <PageHeader title="storefront" />
 
-            <main className="pt-15">
+            <main className=" min-h-dvh pt-15 flex flex-col">
                 <div className="flex justify-center items-center bg-gray-200 h-48">
                     <Image className="text-gray-400" size={30} />
                 </div>
 
                 <div className="px-4 py-4 border-b border-gray-300">
+                    {!storefrontData ? (
+                        <StorefrontDetailsSkeleton />
+                    ) : (
+                        <div className="space-y-1">
+                            <div className="flex gap-2 items-center">
+                                <Store className="text-gray-500" size={16} />
+                                <h4 className="text-sm font-semibold">{storefrontData?.storefront.name}</h4> 
 
-                {!storefrontData ? (
-                    <StorefrontDetailsSkeleton />
-                ) : (
-                    <div className="space-y-1">
-                        <div className="flex gap-2 items-center">
-                            <Store className="text-gray-500" size={16} />
-                            <h4 className="text-sm font-semibold">{storefrontData?.storefront.name}</h4> 
-
-                            {isOwner && (
-                            <button
-                             onClick={() => setEditModal(true)}
-                             className="text-gray-500 hover:text-primary transition-colors"
-                            >
-                                <Pencil size={15} />
-                            </button>
-                            )}                          
-                        </div>
-
-                        <div className="flex gap-2 items-center">
-                            <LinkIcon className="text-gray-500" size={16} />
-
-                            <span className="text-primary text-sm">
-                                {`selltown.gh/${storefrontData?.current_slug}`}
-                            </span>
-
-                            <button
-                                onClick={() => handleCopyClick()}
+                                {isOwner && (
+                                <button
+                                onClick={() => setEditModal(true)}
                                 className="text-gray-500 hover:text-primary transition-colors"
-                                title="Copy storefront link"
-                                aria-label="Copy storefront link"
-                            >
-                                {copied ? <Check size={16} /> : <Copy size={16} />}
-                            </button>
+                                >
+                                    <Pencil size={15} />
+                                </button>
+                                )}                          
+                            </div>
 
-                            {copied && (
-                                <span className="text-xs text-green-600">Copied!</span>
-                            )}
-                        </div>                        
+                            <div className="flex gap-2 items-center">
+                                <LinkIcon className="text-gray-500" size={16} />
+
+                                <span className="text-primary text-sm">
+                                    {`selltown.gh/${storefrontData?.current_slug}`}
+                                </span>
+
+                                <button
+                                    onClick={() => handleCopyClick()}
+                                    className="text-gray-500 hover:text-primary transition-colors"
+                                    title="Copy storefront link"
+                                    aria-label="Copy storefront link"
+                                >
+                                    {copied ? <Check size={16} /> : <Copy size={16} />}
+                                </button>
+
+                                {copied && (
+                                    <span className="text-xs text-green-600">Copied!</span>
+                                )}
+                            </div>                        
 
 
-                        <div className="flex gap-2 items-center">
-                            <MapPin className="text-gray-500" size={16} />
-                            <p className="text-sm text-neutral-500">{storefrontData?.storefront.location.full_address}</p>
+                            <div className="flex gap-2 items-center">
+                                <MapPin className="text-gray-500" size={16} />
+                                <p className="text-sm text-neutral-500">{storefrontData?.storefront.location.full_address}</p>
+                            </div>
                         </div>
-                    </div>
-                )}
+                    )}
                 </div>
 
                 <div className="p-4">
@@ -177,7 +178,7 @@ export default function StorefrontPage(){
                     </div>
 
                     {/* Item grid */}
-                    <div>
+                    <div className="">
                         {loading ? (
                             <StorefrontItemsSkeleton />
                         ) : error ? (
@@ -212,8 +213,20 @@ export default function StorefrontPage(){
                             loading={loading}
                         />
                     </div>                    
- 
                 </div>
+
+                {items.length > 0 && (
+                <div className="mt-auto w-full border-neutral-200 px-4 py-3">
+                    <button 
+                    type="button"
+                    onClick={() => setOpenModal(true)}
+                    className="flex w-full items-center justify-center gap-1.5 rounded-md border border-red-600 py-2.5 text-sm font-medium text-red-600">
+                        <Trash2 size={15} />
+                        Delete Storefront
+                    </button>
+                </div>                    
+                )}
+                
             </main>
 
 
@@ -239,6 +252,7 @@ export default function StorefrontPage(){
                 id={storefrontData?.storefront.id}
                 onUpdated={handleStorefrontUpdated} 
             />}
+            {openModal && <DeleteStorefrontModal user={user} setOpenModal={setOpenModal} />}
         </div>
     )
 }
