@@ -90,7 +90,7 @@ export default function HomePage() {
                 </div>
 
                 {/* Storefront Banner */}
-                <StorefrontBanner user={user} />
+                <StorefrontBanner user={user} setShowCreateModal={setShowCreateModal}/>
 
                 {/* Welcome Card */}
                 <WelcomeCard />

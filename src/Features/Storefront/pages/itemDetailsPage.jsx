@@ -6,20 +6,25 @@ import ItemFormModal from "../components/itemformModal";
 import PageHeader from "../../../components/pageHeader";
 import { useAuth } from "../../Auth/context/AuthContext";
 import { getItem } from "../services/storefrontService";
+import ItemDetailsSkeleton from "../components/skeletons/itemDetailsSkeleton";
 
 export default function ItemDetailsPage() {
     const { user } = useAuth()
     const [showEdit, setShowEdit] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const { itemId } = useParams();
     const [item, setItem] = useState(null);
     const isOwner = user?.storefront_id === item?.storefront_id;
 
     async function loadItem(itemId) {
+        setIsLoading(true)
         try {
             const res = await getItem(itemId);
             setItem(res)
         } catch (error) {
-            console.log(error.response?.detail)
+            console.log(error.response?.data?.detail)
+        } finally {
+            setIsLoading(false)
         }
     }
 
@@ -55,67 +60,71 @@ export default function ItemDetailsPage() {
             {/* Nav */}
             <PageHeader title={item?.item_name} />
 
-            <main className="pt-15 flex-1 flex flex-col">
-                {/* Image Container */}
-                <div className="flex justify-center items-center bg-gray-200 h-72">
-                    <Image className="text-gray-400" size={40} />
-                </div>
-
-                {/* Item info */}
-                <div className="p-4 mb-auto">
-                    <div className="mb-2 flex items-center justify-between">
-                        <div>
-                            {status && (
-                                <div className={`inline-flex items-center  gap-1.5 text-xs font-bold rounded-full px-3 py-1.5 ${status.style}`}>
-                                    <StatusIcon className="font-bold" size={14} />
-                                    <span>{status.label}</span>
-                                </div>
-
-                            )}                            
-                        </div>
-                        {isOwner && (
-                            <button onClick={() => setShowEdit(true)}>
-                                <Pencil className="text-primary" size={20}/>                        
-                            </button>                          
-                        )}                        
+            {isLoading ? (
+                <ItemDetailsSkeleton />
+            ) : (
+                <main className="pt-15 flex-1 flex flex-col">
+                    {/* Image Container */}
+                    <div className="flex justify-center items-center bg-gray-200 h-72">
+                        <Image className="text-gray-400" size={40} />
                     </div>
 
-                    <div className="flex justify-between item-center">
-                        <p className="font-semibold text-lg mb-2">{item?.item_name}</p>
-                    </div>
-                    <p className="text-primary font-semibold mb-[10px]">{`Price: GH₵ ${item?.price}`}</p>
+                    {/* Item info */}
+                    <div className="p-4 mb-auto">
+                        <div className="mb-2 flex items-center justify-between">
+                            <div>
+                                {status && (
+                                    <div className={`inline-flex items-center  gap-1.5 text-xs font-bold rounded-full px-3 py-1.5 ${status.style}`}>
+                                        <StatusIcon className="font-bold" size={14} />
+                                        <span>{status.label}</span>
+                                    </div>
 
-                    <div className="">
-                        <h4 className="font-bold">Description</h4>
-                        <p className="text-neutral-400">{item?.description}</p>
-                        <p></p>
-                    </div>
-                </div>
-
-                {/* Seller info */}
-                <div className="p-4 space-y-4">
-                    <p className="text-md font-bold">Sold by</p>
-                    <div className="flex items-center gap-3 shadow-sm p-2">
-                        <div className="bg-primary-light text-primary p-3 rounded-full font-semibold">
-                            <Store className="text-primary" size={20} />
-                        </div>
-                        <div>
-                            <p className="text-md text-neutral-500 font-semibold">{item?.storefront_name}</p>
-                            <p className="text-sm"></p>
-                        </div>
-                    </div>
-
-                    <div className="mt-auto pb-6">
-                        <button className="flex justify-center mt-3 px-4 py-4 w-full rounded-lg bg-green-600" >
-                            <div className="flex gap-2 items-center text-white font-semibold ">
-                                <FaWhatsapp size={20}/><span>Send order on Whatsapp</span>
+                                )}                            
                             </div>
-                        </button>                        
-                    </div>
-                </div>
+                            {isOwner && (
+                                <button onClick={() => setShowEdit(true)}>
+                                    <Pencil className="text-primary" size={20}/>                        
+                                </button>                          
+                            )}                        
+                        </div>
 
-                
-            </main>
+                        <div className="flex justify-between item-center">
+                            <p className="font-semibold text-lg mb-2">{item?.item_name}</p>
+                        </div>
+                        <p className="text-primary font-semibold mb-[10px]">{`Price: GH₵ ${item?.price}`}</p>
+
+                        <div className="">
+                            <h4 className="font-bold">Description</h4>
+                            <p className="text-neutral-400">{item?.description}</p>
+                            <p></p>
+                        </div>
+                    </div>
+
+                    {/* Seller info */}
+                    <div className="p-4 space-y-4">
+                        <p className="text-md font-bold">Sold by</p>
+                        <div className="flex items-center gap-3 shadow-sm p-2">
+                            <div className="bg-primary-light text-primary p-3 rounded-full font-semibold">
+                                <Store className="text-primary" size={20} />
+                            </div>
+                            <div>
+                                <p className="text-md text-neutral-500 font-semibold">{item?.storefront_name}</p>
+                                <p className="text-sm"></p>
+                            </div>
+                        </div>
+
+                        <div className="mt-auto pb-6">
+                            <button className="flex justify-center mt-3 px-4 py-4 w-full rounded-lg bg-green-600" >
+                                <div className="flex gap-2 items-center text-white font-semibold ">
+                                    <FaWhatsapp size={20}/><span>Send order on Whatsapp</span>
+                                </div>
+                            </button>                        
+                        </div>
+                    </div> 
+                </main>
+            )}
+
+
 
             {showEdit && item && <ItemFormModal mode="edit" item={item} onSuccess={() => loadItem(itemId)} onClose={() => setShowEdit(false)} />}
             

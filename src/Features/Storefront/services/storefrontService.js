@@ -32,3 +32,12 @@ export const getItem = async (itemId) => {
     return data;
 }
 
+export const deleteItem = async (itemId) => {
+    await api.delete(`/items/${itemId}/delete/`);
+};
+
+export const deleteStorefront = async (storefrontId) => {
+    console.log("Right before api: ", storefrontId)
+    await api.delete(`/storefronts/${storefrontId}/delete/`);
+};
+
