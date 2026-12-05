@@ -1,12 +1,10 @@
 import { useNavigate } from "react-router";
-import { useAuth } from "../../Auth/context/AuthContext"
 
 
 
-export default function StorefrontBanner({setShowCreateModal}) {
-    const { user } = useAuth;
+export default function StorefrontBanner({setShowCreateModal, user}) {
     const navigate = useNavigate();
-    const isArtisan = user?.role === "artisan";    
+    const isArtisan = user?.role === "artisan";
 
     return (
         <div>

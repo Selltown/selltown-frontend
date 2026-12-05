@@ -5,13 +5,15 @@ import MobileMenu from "../../../components/mobileMenu";
 import StorefrontCard from '../components/storefrontCard';
 import { fetchStorefronts } from '../services/homeService';
 import Pagination from '../../../components/pagination';
+import { useAuth } from '../../Auth/context/AuthContext';
 import CreateStorefrontModal from '../components/createStorefrontModal';
-import HomepageCardsSkeleton from '../components/skeletons/homepageCardsSkeleton';
+import HomepageCardsSkeleton from '../components/Skeletons/homepageCardsSkeleton';
 import WelcomeCard from '../components/welcomeCard';
 import StorefrontBanner from '../components/storefrontBanner';
 
 
 export default function HomePage() {
+    const { user } = useAuth();
     const [openFilter, setOpenFilter] = useState(false);
     const [page, setPage] = useState(1);
     const [search, setSearch] = useState("");
@@ -88,8 +90,7 @@ export default function HomePage() {
                 </div>
 
                 {/* Storefront Banner */}
-                <StorefrontBanner setShowCreateModal={setShowCreateModal} />
-                
+                <StorefrontBanner user={user} />
 
                 {/* Welcome Card */}
                 <WelcomeCard />
