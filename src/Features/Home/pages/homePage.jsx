@@ -1,53 +1,19 @@
 import { LucideHammer, SlidersHorizontal, Search, CircleAlert } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import FilterModal from "../components/filterModal";
 import MobileMenu from "../../../components/mobileMenu";
-import StorefrontCard from '../components/storefrontCard';
-import { fetchStorefronts } from '../services/homeService';
-import Pagination from '../../../components/pagination';
 import { useAuth } from '../../Auth/context/AuthContext';
 import CreateStorefrontModal from '../components/createStorefrontModal';
-import HomepageCardsSkeleton from '../components/Skeletons/homepageCardsSkeleton';
 import WelcomeCard from '../components/welcomeCard';
 import StorefrontBanner from '../components/storefrontBanner';
+import StorefrontGrid from "../components/storefrontGrid";
+import SearchFilterBar from "../components/searchFilterBar";
 
 
 export default function HomePage() {
     const { user } = useAuth();
     const [openFilter, setOpenFilter] = useState(false);
-    const [page, setPage] = useState(1);
-    const [search, setSearch] = useState("");
-    const [count, setCount] = useState(0);
-    const [storefronts, setStorefronts] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
     const [showCreateModal, setShowCreateModal] = useState(false);
-    const [refreshKey, setRefreshKey] = useState(0);
-    const PAGE_SIZE = 10;
-    const goToPage = (number) => {
-        setPage(number);
-        window.scrollTo({top: 0, behavior: "smooth"})
-    }
-    const totalPages = Math.ceil(count/ PAGE_SIZE);
-
-    useEffect(() => {
-        async function fetchStores() {
-            setLoading(true);
-
-            try {
-                const response = await fetchStorefronts(page);
-                setStorefronts(response.results);
-                setCount(response.count);
-            } catch (error) {
-                setError("Failed to load Storefronts")
-                console.log(error)
-            } finally {
-                setLoading(false);
-            }            
-        }
-
-        fetchStores();
-    }, [page, refreshKey])
   
     
     return(
@@ -67,72 +33,16 @@ export default function HomePage() {
                 </nav>
 
                 {/* Search */}
-                <div className="space-y-4">
-                    <div className="flex gap-3 items-center">
-                        <div className="bg-gray-200 flex items-center rounded-lg p-2 w-full">
-                            <Search className="text-gray-400" size={20} />
-                            <input 
-                            className="text-sm px-2 py-1 focus:outline-none w-full" placeholder="Search artisan, storefront, item"
-                            type="text"
-                            value={search}
-                            onChange={(e) => {
-                                setSearch(e.target.value);
-                                setPage(1);
-                            }} 
-                            />
-                        </div> 
-                        <button 
-                        onClick={() => setOpenFilter(true)}
-                        className="bg-gray-200 p-3 rounded-lg">
-                            <SlidersHorizontal size={20}/>
-                        </button>                       
-                    </div>
-                </div>
+                <SearchFilterBar setOpenFilter={setOpenFilter}/>
 
                 {/* Storefront Banner */}
                 <StorefrontBanner user={user} setShowCreateModal={setShowCreateModal}/>
 
                 {/* Welcome Card */}
                 <WelcomeCard />
-
                 
                 {/* Storefront grid */}
-                <div>
-                    <p className="mb-3">Browse storefronts</p>
-
-                    {loading ? (
-                        <HomepageCardsSkeleton />
-                    ) : error ? (
-                        <div className='flex flex-col items-center mt-[30%] text-xl font-semibold text-red-400'>
-                            <CircleAlert size={30}/>
-                            <p className='mt-3'>{error}</p>                           
-                        </div>
-                    ) : storefronts.length === 0 ? (
-                        <p className='text-center mt-[30%] text-xl font-semibold text-gray-400'>No storefronts found</p>  
-                    ) : (
-                        <div className="grid grid-cols-2 sm:gap-4 sm:grid-cols-3 gap-3">
-                            {storefronts.map((store) => (
-                                <StorefrontCard 
-                                    key={store.storefront_id}
-                                    storefront_id={store.storefront_id}
-                                    slug={store.current_slug}
-                                    name={store.storefront_name}
-                                    craft={store.craft_name}
-                                    region={store.location.region}
-                                    location={store.location.name}
-                                    coverImage={store.storefront_image ?? ""}
-                                />
-                            ))}
-                        </div>                        
-                    )}
-
-                    <Pagination
-                        page={page} 
-                        totalPages={totalPages}
-                        onPageChange={goToPage}
-                        loading={loading}
-                    />
-                </div>
+                <StorefrontGrid />
                                 
                 {/* Filter sheet overlay */}
                 <FilterModal openFilter={openFilter} setOpenFilter={setOpenFilter}/>
