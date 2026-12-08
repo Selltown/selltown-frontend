@@ -14,6 +14,7 @@ export default function HomePage() {
     const { user } = useAuth();
     const [openFilter, setOpenFilter] = useState(false);
     const [showCreateModal, setShowCreateModal] = useState(false);
+    const [refreshKey, setRefreshKey] = useState(0);     
   
     
     return(
@@ -42,7 +43,7 @@ export default function HomePage() {
                 <WelcomeCard />
                 
                 {/* Storefront grid */}
-                <StorefrontGrid />
+                <StorefrontGrid refreshKey={refreshKey} />
                                 
                 {/* Filter sheet overlay */}
                 <FilterModal openFilter={openFilter} setOpenFilter={setOpenFilter}/>

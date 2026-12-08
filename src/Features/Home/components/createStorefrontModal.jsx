@@ -64,6 +64,7 @@ export default function CreateStorefrontModal({setShowCreateModal, onStorefrontC
 
         try {
             const storefront = await createStorefront({ name: name.trim(), image });
+            console.log("Storefront Data: ", storefront)
             setUser((prev) => ({
                 ...prev,
                 storefront_id: storefront.id,
@@ -74,6 +75,7 @@ export default function CreateStorefrontModal({setShowCreateModal, onStorefrontC
             setShowCreateModal(false);
             toast.success("Storefront created Successfully");
         } catch (err) {
+            console.log(err.response)
             setError(
                 Array.isArray(err?.name)
                     ? err.name[0]
