@@ -67,7 +67,7 @@ export default function EditModal({onClose, id, onUpdated }) {
             </div>
 
             <button 
-            className="h-11 w-full rounded-lg bg-primary font-medium text-white hover:opacity-90"
+            className="h-11 w-full rounded-lg bg-primary font-medium text-white hover:opacity-90 disabled:bg-neutral-400 disabled:cursor-not-allowed"
             onClick={handleSave}
             disabled={loading}
             >
