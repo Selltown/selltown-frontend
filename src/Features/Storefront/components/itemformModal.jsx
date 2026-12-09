@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { itemSchema } from "../schema/itemFormModalSchema";
 import { createItem, updateItem } from "../services/storefrontService";
 import toast from "react-hot-toast";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import DeleteModal from "./deleteModal";
 
   const STATUS = ["Available", "Made to order", "Sold Out"];
@@ -19,6 +19,9 @@ import DeleteModal from "./deleteModal";
 
 export default function ItemFormModal({ mode = "create", onClose, storefrontId, onSuccess, item }) {
   const [openModal, setOpenModal] = useState(false);
+  const [imageFile, setImageFile] = useState(null);
+  const [preview, setPreview] = useState(null);
+  const fileInputRef = useRef(null);
     const isEdit = mode === "edit";
 
     const { register, handleSubmit, setValue, watch, formState: { errors, isSubmitting } } = useForm({
@@ -30,8 +33,37 @@ export default function ItemFormModal({ mode = "create", onClose, storefrontId, 
         status: STATUS_NAMES[item.status_id] ?? "",
       } : { name: "", price: "", image: null, description: "", status: "" }
     });
-
     const status = watch("status");
+
+    // frees the preview URL when it changes or the modal closes
+    useEffect(() => {
+      return () => {
+        if (preview) URL.revokeObjectURL(preview);
+      };
+    }, [preview]);
+
+    const handleImageChange = (e) => {
+      const file = e.target.files[0];
+      if(!file) return;
+
+      if(!file.type.startsWith("image/")) {
+        toast.error("Please choose an image file");
+      }
+
+      // if(file.size > 5 * 1024 * 1024) {
+      //   toast.error("Image must be under 5MB");
+      //   return;
+      // }
+
+      setImageFile(file);
+      setPreview(URL.createObjectURL(file));
+      e.target.value = ""; // lets the user pick the same file again after removing it
+    }
+
+    const removeImage = () => {
+      setImageFile(null);
+      setPreview(null)
+    };
 
     const onSubmit = async (formData) => {
       const payload = {
@@ -47,11 +79,12 @@ export default function ItemFormModal({ mode = "create", onClose, storefrontId, 
           await updateItem(item.item_id, payload);
           onSuccess?.()
         } else {
-          await createItem({
+          const res = await createItem({
             ...payload,
-            image: null,
+            image: imageFile,
             storefront: storefrontId,
           });
+          console.log("Item response: ", res);
           toast.success("Item created Successfully!");
           onSuccess?.()        
         }
@@ -81,7 +114,7 @@ export default function ItemFormModal({ mode = "create", onClose, storefrontId, 
 
         <form onSubmit={handleSubmit(onSubmit, (errors) => console.log("Validation errors:", errors))} className="max-h-[75vh] overflow-y-auto px-4 py-4 space-y-4">
           {/* Media */}
-          <div className="">
+          {/* <div className="">
             <p className="mb-2 text-sm text-neutral-500">Media</p>
             <div className="flex gap-2">
               {isEdit ? (
@@ -105,7 +138,67 @@ export default function ItemFormModal({ mode = "create", onClose, storefrontId, 
             {!isEdit && (
               <p className="mt-1.5 text-xs text-neutral-400">Photos or GIFs, up to 5 files</p>
             )}
-          </div>
+          </div> */}
+
+          {/* Media */}
+          <div className="">
+            <p className="mb-2 text-sm text-neutral-500">Media</p>
+            <div className="flex gap-2">
+              {isEdit ? (
+                <>
+                  <div className="relative h-16 w-16 rounded-lg bg-neutral-100">
+                    <button className="absolute -right-1.5 -top-1.5 grid h-4 w-4 place-items-center rounded-full bg-red-500">
+                      <X size={10} className="text-white" />
+                    </button>
+                  </div>
+                  <div className="relative h-16 w-16 rounded-lg bg-neutral-100">
+                    <button className="absolute -right-1.5 -top-1.5 grid h-4 w-4 place-items-center rounded-full bg-red-500">
+                      <X size={10} className="text-white" />
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  {preview ? (
+                    <div className="relative h-16 w-16 rounded-lg bg-neutral-100">
+                      <img
+                        src={preview}
+                        alt="Selected item"
+                        className="h-full w-full rounded-lg object-cover"
+                      />
+                      <button
+                        type="button"
+                        onClick={removeImage}
+                        aria-label="Remove image"
+                        className="absolute -right-1.5 -top-1.5 grid h-4 w-4 place-items-center rounded-full bg-red-500"
+                      >
+                        <X size={10} className="text-white" />
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="grid h-16 w-16 place-items-center rounded-lg border border-dashed border-neutral-300"
+                    >
+                      <Plus size={18} className="text-neutral-400" />
+                    </button>
+                  )}
+
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageChange}
+                    className="hidden"
+                  />
+                </>
+              )}
+            </div>
+            {!isEdit && (
+              <p className="mt-1.5 text-xs text-neutral-400">One photo, up to 5MB</p>
+            )}
+          </div>          
 
           {/* Item name */}
           <div className="">
