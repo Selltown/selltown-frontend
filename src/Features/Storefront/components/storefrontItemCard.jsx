@@ -20,7 +20,7 @@ export default function StorefrontItemCard({itemId, name, slug, storefrontSlug, 
                 <div className={`absolute top-2 left-2 text-[11px] bg-white tracking-tight rounded-sm px-2 ${statusStyles[status]}`}>
                     {status}
                 </div>                 
-                {image ? <img src="" alt=""/> : <ShoppingBag /> }
+                {image ? <img className="h-full w-full rounded-t-xl object-cover" src={image} alt="storefront_item"/> : <ShoppingBag /> }
             </div>
             <div className="px-2 py-2">
                 <h1 className="font-bold text-md truncate tracking-tighter">{name}</h1>

@@ -17,8 +17,16 @@ export const updateStorefront = async (id, name) => {
     return data;
 }
 
-export const createItem = async (item) => {
-    const data = await api.post("/items/create/", item);
+export const createItem = async ({ name, price, description, status, storefront, image}) => {
+    const formData = new FormData()
+    formData.append("name" , name);
+    formData.append("price", price);
+    formData.append("description", description);
+    formData.append("status", status);
+    formData.append("storefront", storefront);
+    if (image) formData.append("image", image);
+    
+    const data = await api.post("/items/create/", formData);
     return data;
 }
 

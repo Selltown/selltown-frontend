@@ -54,6 +54,7 @@ export default function ItemDetailsPage() {
 
     const status = statusConfig[item?.status_id];
     const StatusIcon = status?.icon;
+    const coverImg = item?.image
 
     return (
         <div className="min-h-dvh flex flex-col">
@@ -64,10 +65,25 @@ export default function ItemDetailsPage() {
                 <ItemDetailsSkeleton />
             ) : (
                 <main className="pt-15 flex-1 flex flex-col">
-                    {/* Image Container */}
-                    <div className="flex justify-center items-center bg-gray-200 h-72">
-                        <Image className="text-gray-400" size={40} />
-                    </div>
+                    { isLoading ? (
+                            <div className="bg-gray-200 h-72 animate-pulse">
+                            </div>
+                        ) : (
+                        <div className="border border-gray-200">
+                            {
+                                coverImg ? 
+                                <img 
+                                className="object-cover"
+                                src={coverImg}
+                                alt="storefront_image"
+                                /> :
+                                <div className="flex justify-center items-center bg-gray-200 h-full">
+                                    <Image className="text-gray-400" size={30} />
+                                </div>                        
+                            }
+                        </div>
+                        )
+                    }                    
 
                     {/* Item info */}
                     <div className="p-4 mb-auto">
