@@ -4,12 +4,11 @@ import Pagination from '../../../components/pagination';
 import StorefrontCard from '../components/storefrontCard';
 import { fetchStorefronts } from '../services/homeService';
 
-export default function StorefrontGrid() {
+export default function StorefrontGrid({refreshKey}) {
     const [storefronts, setStorefronts] = useState([]);
     const [loading, setLoading] = useState(true);
     const [count, setCount] = useState(0);
-    const [page, setPage] = useState(1);
-    const [refreshKey, setRefreshKey] = useState(0);  
+    const [page, setPage] = useState(1); 
     const [error, setError] = useState("");  
     const PAGE_SIZE = 10;
     const goToPage = (number) => {

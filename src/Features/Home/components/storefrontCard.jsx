@@ -6,13 +6,13 @@ export default function StorefrontCard({storefront_id, slug, name, craft, region
     return (
         <Link
             to={`/${slug}`}
-            className="border border-gray-300 rounded-xl max-sm"
+            className="border border-gray-300 rounded-xl max-w-sm"
         >
-                <div className="h-20 border-b rounded-t-lg border-gray-300 bg-gray-200 flex justify-center items-center">
+                <div className="aspect-[4/3] overflow-hidden border-b rounded-t-xl border-gray-400 bg-gray-200 flex justify-center items-center">
                     {coverImage ? <img
                     src={coverImage}
                     alt="storefront_image"
-                    className="h-full w-full object-cover"
+                    className="h-full w-full rounded-t-xl object-cover"
                     /> :  <ShoppingBag />}
                 </div>
                 <div className="px-2 py-3">

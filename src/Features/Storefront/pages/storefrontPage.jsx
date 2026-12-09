@@ -12,7 +12,7 @@ import StorefrontItemsWrapper from "../components/storefrontItemsWrapper"
 
 
 export default function StorefrontPage(){
-    const { setUser } = useAuth();
+    const { user, setUser } = useAuth();
     const [items, setItems] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(""); 
@@ -80,16 +80,37 @@ export default function StorefrontPage(){
             }
         }))
     }
+    const coverImg = storefrontData?.storefront?.image
     
     return(
         <div className="">
             {/* nav */}
             <PageHeader title="storefront" />
 
-            <main className=" min-h-dvh pt-15 flex flex-col">
-                <div className="flex justify-center items-center bg-gray-200 h-48">
-                    <Image className="text-gray-400" size={30} />
-                </div>
+            <main className="min-h-dvh pt-15 flex flex-col">
+                {/* Image container */}
+                {
+                    loading ? (
+                        <div className="bg-gray-200 h-72 animate-pulse">
+                        </div>
+                    ) : (
+                    <div className="border border-gray-200">
+                        {
+                            coverImg ? 
+                            <img 
+                            className="object-cover"
+                            src={coverImg}
+                            alt="storefront_image"
+                            /> :
+                            <div className="flex justify-center items-center bg-gray-200 h-full">
+                                <Image className="text-gray-400" size={30} />
+                            </div>                        
+                        }
+                    </div>
+                    )
+                }
+
+
 
                 {/* Storefront Data */}
                 <StorefrontData slug={slug} setEditModal={setEditModal} storefrontData={storefrontData} />
