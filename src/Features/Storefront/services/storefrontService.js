@@ -30,8 +30,15 @@ export const createItem = async ({ name, price, description, status, storefront,
     return data;
 }
 
-export const updateItem = async (itemId, payload) => {   
-    const data = await api.patch(`/items/${itemId}/update/`, payload);
+export const updateItem = async (itemId, { name, price, description, status, image }) => {  
+    const formData = new FormData()
+    formData.append("name" , name);
+    formData.append("price", price);
+    formData.append("description", description);
+    formData.append("status", status);
+    if (image) formData.append("image", image); 
+
+    const data = await api.patch(`/items/${itemId}/update/`, formData);
     return data;
 }
 
