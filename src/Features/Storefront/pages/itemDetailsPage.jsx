@@ -37,17 +37,17 @@ export default function ItemDetailsPage() {
     const statusConfig = {
         1: {
             label: item?.status_name,
-            style: "bg-green-200 text-green-700",
+            style: "border border-green-600 text-green-600",
             icon: CheckCircle2
         },
         2: {
             label: item?.status_name,
-            style: "bg-orange-100 text-orange-700",
+            style: "border border-orange-400 text-orange-400",
             icon: Clock3
         },
         3: {
             label: item?.status_name,
-            style: "bg-red-200 text-red-700",
+            style: "border border-red-600 text-red-600",
             icon: XCircle
         },
     }
@@ -73,12 +73,12 @@ export default function ItemDetailsPage() {
                             {
                                 coverImg ? 
                                 <img 
-                                className="object-cover"
+                                className="h-full w-full object-cover"
                                 src={coverImg}
                                 alt="storefront_image"
                                 /> :
-                                <div className="flex justify-center items-center bg-gray-200 h-full">
-                                    <Image className="text-gray-400" size={30} />
+                                <div className="flex justify-center items-center bg-gray-200 h-64">
+                                    <Image className="text-gray-400" size={40} />
                                 </div>                        
                             }
                         </div>
@@ -90,7 +90,7 @@ export default function ItemDetailsPage() {
                         <div className="mb-2 flex items-center justify-between">
                             <div>
                                 {status && (
-                                    <div className={`inline-flex items-center  gap-1.5 text-xs font-bold rounded-full px-3 py-1.5 ${status.style}`}>
+                                    <div className={`inline-flex items-center gap-1.5 text-xs font-bold rounded-xl px-3 py-1.5 ${status.style}`}>
                                         <StatusIcon className="font-bold" size={14} />
                                         <span>{status.label}</span>
                                     </div>
