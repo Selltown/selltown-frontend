@@ -2,9 +2,6 @@ import axios from 'axios'
 
 const api = axios.create({
     baseURL: import.meta.env.VITE_API_URL,
-    // headers: {
-    //     "Content-Type" : 'application/json'
-    // },
     withCredentials: true,
 });
 
@@ -35,6 +32,21 @@ api.interceptors.request.use(
     (error) => Promise.reject(error)
 )
 
+    let isRefreshing = false;
+    let failedQueue = [];
+
+    const processQueue = (error, token = null) => {
+        failedQueue.forEach((prom) => {
+            if (error) {
+                prom.reject(error);
+            } else {
+                prom.resolve(token);
+            }
+        });
+        failedQueue = [];
+    };
+    
+
 //  RESPONSE INTERCEPTOR    
 api.interceptors.response.use(
     (response) => response.data,
@@ -42,14 +54,28 @@ api.interceptors.response.use(
     async(error) => {
         const originalRequest = error.config;        
 
-        if(error.response?.status === 401 && !originalRequest._retry && !isPublicEndpoint) {
-            originalRequest._retry = true; //prevent infinite retry loops
+        if(error.response?.status === 401 && !originalRequest._retry && !isPublicEndpoint(originalRequest.url)) {
+
+            // A refresh is already running: wait for it instead of starting another
+            if (isRefreshing) {
+                return new Promise((resolve, reject) => {
+                    failedQueue.push({ resolve, reject });
+                }).then((token) => {
+                    originalRequest._retry = true;
+                    originalRequest.headers.Authorization = `Bearer ${token}`;
+                    return api(originalRequest);
+                });
+            }
+            originalRequest._retry = true; //prevent infinite retry loops            
             
             const refreshToken = localStorage.getItem('refresh_token');
             if(!refreshToken) {
+                console.log('LOGOUT reason: no refresh_token in localStorage');
                 handleLogout();
                 return Promise.reject(error)
             }
+
+            isRefreshing = true;
 
             try {
                 
@@ -61,13 +87,18 @@ api.interceptors.response.use(
                 localStorage.setItem('access_token', data.access);
                 localStorage.setItem('refresh_token', data.refresh);
 
+                processQueue(null, data.access); // release the waiting requests
+
 
                 originalRequest.headers.Authorization = `Bearer ${data.access}`;
                 return api(originalRequest);
                 
             } catch (refreshError) {
+                processQueue(refreshError, null); // fail the waiting requests too
                 handleLogout();
                 return Promise.reject(refreshError);
+            } finally {
+                isRefreshing = false;
             }
         }
 
