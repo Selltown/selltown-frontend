@@ -55,6 +55,9 @@ export default function ItemDetailsPage() {
     const status = statusConfig[item?.status_id];
     const StatusIcon = status?.icon;
     const coverImg = item?.image
+    const phone = item?.artisan_phone_number?.replace(/\D/g, "").replace(/^233/, "0");
+    const message = `Hello, I'd like to order "${item?.item_name}" (GH₵ ${item?.price}). ${window.location.href}`;
+    const whatsappLink = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
 
     return (
         <div className="min-h-dvh flex flex-col">
@@ -125,22 +128,26 @@ export default function ItemDetailsPage() {
                             </div>
                             <div>
                                 <p className="text-md text-neutral-500 font-semibold">{item?.storefront_name}</p>
-                                <p className="text-sm"></p>
+                                <p className="text-sm text-neutral-400">{phone}</p>
                             </div>
                         </div>
 
                         <div className="mt-auto pb-6">
-                            <button className="flex justify-center mt-3 px-4 py-4 w-full rounded-lg bg-green-600" >
-                                <div className="flex gap-2 items-center text-white font-semibold ">
-                                    <FaWhatsapp size={20}/><span>Send order on Whatsapp</span>
-                                </div>
-                            </button>                        
+                            {phone && (
+                                <a
+                                    href={whatsappLink}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="flex justify-center items-center gap-2 mt-3 px-4 py-4 w-full rounded-lg bg-green-600 text-white font-semibold"
+                                >
+                                    <FaWhatsapp size={20} />
+                                    <span>Send order on WhatsApp</span>
+                                </a>
+                            )}                       
                         </div>
                     </div> 
                 </main>
             )}
-
-
 
             {showEdit && item && <ItemFormModal mode="edit" item={item} onSuccess={() => loadItem(itemId)} onClose={() => setShowEdit(false)} />}
             
